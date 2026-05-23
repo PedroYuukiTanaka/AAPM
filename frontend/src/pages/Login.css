@@ -1,0 +1,123 @@
+.login-page {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: minmax(320px, 1fr) minmax(320px, 460px);
+  background:
+    linear-gradient(135deg, rgba(6, 71, 114, 0.9), rgba(15, 47, 79, 0.92)),
+    url('https://images.unsplash.com/photo-1581092335397-9583eb92d232?auto=format&fit=crop&q=80&w=1600');
+  background-size: cover;
+  background-position: center;
+}
+
+.login-brand-panel {
+  color: #ffffff;
+  padding: clamp(32px, 8vw, 86px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.login-brand-symbol {
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  background: var(--brand-orange);
+  display: grid;
+  place-items: center;
+  font-size: 2.5rem;
+  font-weight: 900;
+  border: 3px solid rgba(255, 255, 255, 0.8);
+  margin-bottom: 24px;
+}
+
+.login-brand-panel h1 {
+  max-width: 760px;
+  margin: 0;
+  font-size: clamp(2rem, 5vw, 4.2rem);
+  line-height: 1;
+  letter-spacing: 0;
+}
+
+.login-brand-panel p {
+  max-width: 540px;
+  margin: 20px 0 0;
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 1.08rem;
+}
+
+.login-card {
+  align-self: center;
+  justify-self: center;
+  width: min(420px, calc(100% - 32px));
+  background: #ffffff;
+  border: 1px solid var(--border-light);
+  border-radius: 8px;
+  padding: 32px;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.25);
+}
+
+.login-card h2 {
+  margin: 0 0 6px;
+  color: #0f2f4f;
+}
+
+.login-card p {
+  margin: 0 0 26px;
+  color: var(--text-muted);
+}
+
+.form-group-login {
+  margin-bottom: 18px;
+}
+
+.form-group-login label {
+  display: block;
+  color: #475569;
+  font-weight: 800;
+  font-size: 0.86rem;
+  margin-bottom: 7px;
+}
+
+.login-input {
+  width: 100%;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 12px;
+  color: #172033;
+}
+
+.login-input:focus {
+  outline: 3px solid rgba(244, 123, 32, 0.2);
+  border-color: var(--brand-orange);
+}
+
+.login-btn {
+  width: 100%;
+  border: 0;
+  border-radius: 8px;
+  background: var(--brand-orange);
+  color: #ffffff;
+  font-weight: 900;
+  padding: 13px;
+  cursor: pointer;
+  margin-top: 8px;
+}
+
+.login-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+@media (max-width: 860px) {
+  .login-page {
+    grid-template-columns: 1fr;
+  }
+
+  .login-brand-panel {
+    min-height: 42vh;
+  }
+
+  .login-card {
+    margin: -48px 0 30px;
+  }
+}

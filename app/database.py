@@ -27,6 +27,7 @@ from app.models import (  # noqa: E402, F401
     User,
     Role,
     Product,
+    ProductCategory,
     ProductSale,
     Size,
     ProductSize,

@@ -3,10 +3,10 @@ import api from '../services/api';
 import { getAuthUser } from '../services/authService';
 import './Products.css';
 
-const PRODUCT_TYPES = [
-  { value: 'ROUPAS', label: 'Roupas' },
-  { value: 'APIS', label: 'APIs' },
-  { value: 'UTILITARIOS', label: 'Utilitários' },
+const DEFAULT_PRODUCT_TYPES = [
+  { value: 'ROUPAS', label: 'Roupas', uses_sizes: true },
+  { value: 'APIS', label: 'APIs', uses_sizes: true },
+  { value: 'UTILITARIOS', label: 'Utilitários', uses_sizes: false },
 ];
 
 const STOCK_STATUS = [
@@ -23,10 +23,12 @@ export default function Products() {
 
   const [products, setProducts] = useState([]);
   const [sizes, setSizes] = useState([]);
+  const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [filter, setFilter] = useState('ALL');
   const [advancedFilters, setAdvancedFilters] = useState({
+    name: '',
     minValue: '',
     maxValue: '',
     status: 'ALL',
@@ -52,8 +54,30 @@ export default function Products() {
   });
   const [selectedSizes, setSelectedSizes] = useState({});
 
-  const needsSizes = form.type === 'ROUPAS' || form.type === 'APIS';
-  const sellingNeedsSize = sellingProduct?.type === 'ROUPAS' || sellingProduct?.type === 'APIS';
+  const productTypes = useMemo(
+    () => (categories.length > 0
+      ? categories.map((category) => ({
+          value: category.code,
+          label: category.name,
+          uses_sizes: category.uses_sizes,
+        }))
+      : DEFAULT_PRODUCT_TYPES),
+    [categories],
+  );
+
+  const getDefaultProductType = () => (
+    productTypes.find((item) => item.value === 'UTILITARIOS')?.value
+    || productTypes[0]?.value
+    || 'UTILITARIOS'
+  );
+
+  const categoryUsesSizes = (type) => (
+    productTypes.find((item) => item.value === type)?.uses_sizes
+    ?? DEFAULT_PRODUCT_TYPES.some((item) => item.value === type && item.uses_sizes)
+  );
+
+  const needsSizes = categoryUsesSizes(form.type);
+  const sellingNeedsSize = sellingProduct ? categoryUsesSizes(sellingProduct.type) : false;
   const filteredSizes = useMemo(() => sizes.filter((size) => size.size_type === form.type), [sizes, form.type]);
   const availableSaleSizes = useMemo(
     () => (sellingProduct?.product_sizes || []).filter((item) => Number(item.quantity_by_size) > 0),
@@ -68,14 +92,17 @@ export default function Products() {
     const maxCurrent = numberOrNull(advancedFilters.maxCurrent);
     const minMinimum = numberOrNull(advancedFilters.minMinimum);
     const maxMinimum = numberOrNull(advancedFilters.maxMinimum);
+    const nameTerm = advancedFilters.name.trim().toLowerCase();
     const sizeTerm = advancedFilters.size.trim().toLowerCase();
 
     return products.filter((product) => {
       const salePrice = Number(product.sale_price) || 0;
       const currentQuantity = Number(product.current_quantity) || 0;
       const minimumQuantity = Number(product.minimum_quantity) || 0;
+      const productName = String(product.name || '').toLowerCase();
       const sizeSummary = String(product.size_summary || '').toLowerCase();
 
+      if (nameTerm && !productName.includes(nameTerm)) return false;
       if (minValue !== null && salePrice < minValue) return false;
       if (maxValue !== null && salePrice > maxValue) return false;
       if (advancedFilters.status !== 'ALL' && product.stock_level !== advancedFilters.status) return false;
@@ -91,7 +118,7 @@ export default function Products() {
   async function fetchProducts() {
     try {
       setLoading(true);
-      const url = filter === 'ALL' ? '/products/' : `/products/?type_filter=${filter}`;
+      const url = filter === 'ALL' ? '/products/?limit=500' : `/products/?limit=500&type_filter=${filter}`;
       const response = await api.get(url);
       setProducts(response.data);
     } catch {
@@ -106,12 +133,18 @@ export default function Products() {
     setSizes(response.data);
   }
 
+  async function fetchCategories() {
+    const response = await api.get('/product-categories/');
+    setCategories(response.data);
+  }
+
   useEffect(() => {
     fetchProducts();
   }, [filter]);
 
   useEffect(() => {
     fetchSizes().catch(() => setSizes([]));
+    fetchCategories().catch(() => setCategories([]));
   }, []);
 
   useEffect(() => {
@@ -130,6 +163,7 @@ export default function Products() {
 
   function clearAdvancedFilters() {
     setAdvancedFilters({
+      name: '',
       minValue: '',
       maxValue: '',
       status: 'ALL',
@@ -142,12 +176,14 @@ export default function Products() {
   }
 
   function openCreateDrawer() {
+    setIsSellDrawerOpen(false);
+    setSellingProduct(null);
     setEditingProduct(null);
     setSelectedSizes({});
     setForm({
       name: '',
       description: '',
-      type: 'UTILITARIOS',
+      type: getDefaultProductType(),
       current_quantity: 0,
       minimum_quantity: 0,
       sale_price: 0,
@@ -158,6 +194,9 @@ export default function Products() {
 
   async function openEditDrawer(product) {
     try {
+      setError('');
+      setIsSellDrawerOpen(false);
+      setSellingProduct(null);
       const response = await api.get(`/products/${product.id}`);
       const fullProduct = response.data;
       setEditingProduct(fullProduct);
@@ -185,6 +224,9 @@ export default function Products() {
   async function openSellDrawer(product) {
     try {
       setError('');
+      setIsDrawerOpen(false);
+      setEditingProduct(null);
+      setSelectedSizes({});
       const response = await api.get(`/products/${product.id}`);
       const fullProduct = response.data;
       const firstAvailableSize = fullProduct.product_sizes?.find((item) => Number(item.quantity_by_size) > 0);
@@ -242,6 +284,7 @@ export default function Products() {
         await api.post('/products/', payload);
       }
       setIsDrawerOpen(false);
+      setEditingProduct(null);
       fetchProducts();
     } catch (err) {
       setError(err.response?.data?.detail || 'Erro ao salvar produto.');
@@ -261,6 +304,7 @@ export default function Products() {
       await api.post(`/products/${sellingProduct.id}/sell`, payload);
       setIsSellDrawerOpen(false);
       setSellingProduct(null);
+      setSaleForm({ quantity: '', size_id: '' });
       fetchProducts();
     } catch (err) {
       setError(err.response?.data?.detail || 'Erro ao registrar venda.');
@@ -309,7 +353,7 @@ export default function Products() {
         <button className={`filter-btn ${filter === 'ALL' ? 'active' : ''}`} type="button" onClick={() => setFilter('ALL')}>
           Todos
         </button>
-        {PRODUCT_TYPES.map((item) => (
+        {productTypes.map((item) => (
           <button
             key={item.value}
             className={`filter-btn ${filter === item.value ? 'active' : ''}`}
@@ -322,6 +366,15 @@ export default function Products() {
       </div>
 
       <section className="stock-advanced-filters">
+        <div className="form-group">
+          <label>Nome do item</label>
+          <input
+            className="form-control"
+            value={advancedFilters.name}
+            onChange={(event) => updateAdvancedFilter('name', event.target.value)}
+            placeholder="Ex.: Tesoura, Régua"
+          />
+        </div>
         <div className="form-group">
           <label>Valor mínimo</label>
           <input className="form-control" type="number" min="0" step="0.01" value={advancedFilters.minValue} onChange={(event) => updateAdvancedFilter('minValue', event.target.value)} />
@@ -391,7 +444,7 @@ export default function Products() {
               {visibleProducts.map((product) => (
                 <tr key={product.id} className={rowClass(product.stock_level)}>
                   <td className="strong-cell">{product.name}</td>
-                  <td>{PRODUCT_TYPES.find((item) => item.value === product.type)?.label || product.type}</td>
+                  <td>{productTypes.find((item) => item.value === product.type)?.label || product.type}</td>
                   <td>{product.size_summary || '-'}</td>
                   <td>{product.current_quantity}</td>
                   <td>{product.minimum_quantity}</td>
@@ -464,7 +517,7 @@ export default function Products() {
                     setSelectedSizes({});
                   }}
                 >
-                  {PRODUCT_TYPES.map((item) => (
+                  {productTypes.map((item) => (
                     <option key={item.value} value={item.value}>
                       {item.label}
                     </option>

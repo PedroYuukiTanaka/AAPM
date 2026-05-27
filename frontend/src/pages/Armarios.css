@@ -11,7 +11,7 @@
   display: flex;
   gap: 18px;
   flex-wrap: wrap;
-  color: #475569;
+  color: var(--text-muted);
   font-weight: 800;
 }
 
@@ -40,11 +40,21 @@
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
   gap: 12px;
-  background: #ffffff;
+  background: linear-gradient(135deg, var(--bg-surface), var(--bg-soft)) !important;
   border: 1px solid var(--border-light);
   border-radius: 8px;
   padding: 18px;
   box-shadow: var(--shadow-card);
+  position: relative;
+  overflow: hidden;
+}
+
+.locker-cinema-grid::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: linear-gradient(90deg, var(--color-success), var(--brand-orange), var(--color-urgent));
 }
 
 .cinema-seat-locker {
@@ -60,21 +70,48 @@
   align-items: center;
   gap: 4px;
   min-width: 0;
+  position: relative;
+  overflow: hidden;
+  transition: transform var(--motion-base) var(--ease-standard), box-shadow var(--motion-base) ease, border-color var(--motion-base) ease;
+}
+
+.cinema-seat-locker::after {
+  content: '';
+  position: absolute;
+  inset: auto 10px 8px;
+  height: 3px;
+  border-radius: 999px;
+  opacity: 0.7;
 }
 
 .cinema-seat-locker.available {
   border-color: #86efac;
   background: #f0fdf4;
+  color: #14532d;
+}
+
+.cinema-seat-locker.available::after {
+  background: var(--color-success);
 }
 
 .cinema-seat-locker.occupied {
   border-color: #fca5a5;
   background: #fef2f2;
+  color: #7f1d1d;
+}
+
+.cinema-seat-locker.occupied::after {
+  background: var(--color-urgent);
 }
 
 .cinema-seat-locker:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 18px rgba(15, 23, 42, 0.12);
+  transform: translateY(-3px);
+  box-shadow: 0 12px 22px rgba(15, 23, 42, 0.16);
+}
+
+.cinema-seat-locker:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
 }
 
 .seat-number {
@@ -86,7 +123,8 @@
   font-size: 0.7rem;
   font-weight: 900;
   text-transform: uppercase;
-  color: #475569;
+  color: currentColor;
+  opacity: 0.78;
 }
 
 .seat-student-name {
@@ -109,6 +147,10 @@
   font-weight: 900;
 }
 
+.student-filter .form-control {
+  box-shadow: 0 1px 0 rgba(15, 23, 42, 0.04);
+}
+
 .detail-list {
   margin: 0;
   display: grid;
@@ -116,10 +158,16 @@
 }
 
 .detail-list div {
-  background: #f8fafc;
+  background: linear-gradient(135deg, var(--bg-soft), var(--bg-surface)) !important;
   border: 1px solid var(--border-light);
   border-radius: 8px;
   padding: 12px;
+  transition: transform var(--motion-fast) ease, border-color var(--motion-fast) ease;
+}
+
+.detail-list div:hover {
+  transform: translateX(2px);
+  border-color: rgba(244, 123, 32, 0.38);
 }
 
 .detail-list dt {
@@ -147,6 +195,7 @@
 
 .danger-outline:hover {
   background: #fee2e2;
+  border-color: #fca5a5;
 }
 
 @media (max-width: 620px) {

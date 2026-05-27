@@ -5,7 +5,7 @@
 }
 
 .sidebar {
-  background: #082545;
+  background: linear-gradient(180deg, #052f52, #082545);
   color: #f4f7fb;
   padding: 24px;
   display: flex;
@@ -31,7 +31,7 @@
 .sidebar a {
   color: #cbd6e2;
   padding: 12px 16px;
-  border-radius: 10px;
+  border-radius: 8px;
   text-decoration: none;
   transition: background 0.2s ease;
 }
@@ -52,14 +52,14 @@
 .sidebar-footer button {
   border: none;
   padding: 10px 14px;
-  border-radius: 10px;
-  background: #ff6b6b;
+  border-radius: 8px;
+  background: var(--brand-orange);
   color: #fff;
   cursor: pointer;
 }
 
 .content-area {
-  background: #f5f8fb;
+  background: var(--bg-app);
   padding: 28px;
 }
 

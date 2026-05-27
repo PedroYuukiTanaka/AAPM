@@ -3,7 +3,7 @@
   display: grid;
   grid-template-columns: minmax(320px, 1fr) minmax(320px, 460px);
   background:
-    linear-gradient(135deg, rgba(6, 71, 114, 0.9), rgba(15, 47, 79, 0.92)),
+    linear-gradient(135deg, rgba(5, 47, 82, 0.92), rgba(15, 47, 79, 0.94)),
     url('https://images.unsplash.com/photo-1581092335397-9583eb92d232?auto=format&fit=crop&q=80&w=1600');
   background-size: cover;
   background-position: center;
@@ -21,13 +21,14 @@
   width: 84px;
   height: 84px;
   border-radius: 50%;
-  background: var(--brand-orange);
+  background: linear-gradient(135deg, var(--brand-orange), var(--brand-orange-2));
   display: grid;
   place-items: center;
   font-size: 2.5rem;
   font-weight: 900;
   border: 3px solid rgba(255, 255, 255, 0.8);
   margin-bottom: 24px;
+  box-shadow: 0 16px 30px rgba(244, 123, 32, 0.28);
 }
 
 .login-brand-panel h1 {
@@ -53,7 +54,18 @@
   border: 1px solid var(--border-light);
   border-radius: 8px;
   padding: 32px;
-  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.25);
+  box-shadow: var(--shadow-popover) !important;
+  animation: fade-slide-up 360ms var(--ease-standard) both;
+  position: relative;
+  overflow: hidden;
+}
+
+.login-card::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 4px;
+  background: linear-gradient(90deg, var(--brand-orange), var(--brand-blue-2));
 }
 
 .login-card h2 {
@@ -64,6 +76,16 @@
 .login-card p {
   margin: 0 0 26px;
   color: var(--text-muted);
+}
+
+.session-alert {
+  background: rgba(244, 123, 32, 0.14);
+  border: 1px solid rgba(244, 123, 32, 0.38);
+  border-radius: 8px;
+  color: var(--text-main);
+  font-weight: 800;
+  margin: -8px 0 20px;
+  padding: 11px 12px;
 }
 
 .form-group-login {
@@ -95,12 +117,18 @@
   width: 100%;
   border: 0;
   border-radius: 8px;
-  background: var(--brand-orange);
+  background: linear-gradient(135deg, var(--brand-orange), var(--brand-orange-2));
   color: #ffffff;
   font-weight: 900;
   padding: 13px;
   cursor: pointer;
   margin-top: 8px;
+  box-shadow: 0 12px 22px rgba(244, 123, 32, 0.28);
+}
+
+.login-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 16px 28px rgba(244, 123, 32, 0.36);
 }
 
 .login-btn:disabled {

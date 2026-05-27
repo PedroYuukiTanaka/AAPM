@@ -1,6 +1,6 @@
 from sqlalchemy.orm import Session
 
-from app.models import AuditLog, Notification, Product, ProductSale, ProductSize, Role, Size, User
+from app.models import AuditLog, Notification, Product, ProductCategory, ProductSale, ProductSize, Role, Size, User
 from app.schemas.product import ProductCreate, ProductUpdate
 
 
@@ -12,6 +12,8 @@ class ProductService:
     @staticmethod
     def create_product(db: Session, product: ProductCreate, user_id: str) -> Product:
         """Create a product and register audit/notification events."""
+        ProductService._validate_product_type(db, product.type)
+
         db_product = Product(
             name=product.name,
             description=product.description,
@@ -66,7 +68,7 @@ class ProductService:
 
         old_values = ProductService._snapshot(db_product)
 
-        if db_product.type in SIZED_PRODUCT_TYPES:
+        if ProductService._product_uses_sizes(db, db_product.type):
             if not size_id:
                 raise ValueError("Selecione o tamanho vendido.")
 
@@ -137,6 +139,8 @@ class ProductService:
         old_values = ProductService._snapshot(db_product)
 
         update_data = product_update.model_dump(exclude_unset=True)
+        if "type" in update_data:
+            ProductService._validate_product_type(db, update_data["type"])
 
         for field in [
             "name",
@@ -152,7 +156,7 @@ class ProductService:
 
         if "product_sizes" in update_data:
             ProductService._sync_product_sizes(db, db_product, product_update.product_sizes or [])
-        elif db_product.type not in SIZED_PRODUCT_TYPES:
+        elif not ProductService._product_uses_sizes(db, db_product.type):
             db.query(ProductSize).filter(ProductSize.product_id == db_product.id).delete()
 
         db_product.update_stock_level()
@@ -210,7 +214,7 @@ class ProductService:
         }
         db.query(ProductSize).filter(ProductSize.product_id == product.id).delete()
 
-        if product.type not in SIZED_PRODUCT_TYPES:
+        if not ProductService._product_uses_sizes(db, product.type):
             product.current_quantity = int(product.current_quantity or 0)
             return
 
@@ -272,6 +276,20 @@ class ProductService:
             "purchase_price": float(product.purchase_price or 0),
             "stock_level": product.stock_level,
         }
+
+    @staticmethod
+    def _validate_product_type(db: Session, product_type: str) -> ProductCategory:
+        category = db.query(ProductCategory).filter(ProductCategory.code == product_type).first()
+        if not category:
+            raise ValueError("Categoria de produto nao encontrada.")
+        return category
+
+    @staticmethod
+    def _product_uses_sizes(db: Session, product_type: str) -> bool:
+        category = db.query(ProductCategory).filter(ProductCategory.code == product_type).first()
+        if category:
+            return bool(category.uses_sizes)
+        return product_type in SIZED_PRODUCT_TYPES
 
     @staticmethod
     def _check_and_create_notification(db: Session, product: Product) -> None:

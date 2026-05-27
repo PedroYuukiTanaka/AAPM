@@ -10,13 +10,16 @@
   color: var(--text-main);
   border-color: var(--border-light);
   padding: 8px 14px;
+  box-shadow: 0 1px 0 rgba(15, 23, 42, 0.05);
 }
 
 .filter-btn:hover,
 .filter-btn.active {
-  background: var(--brand-blue);
+  background: linear-gradient(135deg, var(--brand-blue), var(--brand-blue-2));
   color: #ffffff;
   border-color: var(--brand-blue);
+  transform: translateY(-1px);
+  box-shadow: 0 10px 20px rgba(6, 71, 114, 0.16);
 }
 
 .page-error {
@@ -36,9 +39,17 @@ tr.highlight-row.atencao td {
   color: var(--row-alert-text) !important;
 }
 
+tr.highlight-row.atencao td:first-child {
+  box-shadow: inset 4px 0 0 var(--color-attention);
+}
+
 tr.highlight-row.critico td {
   background: var(--row-critical-bg) !important;
   color: var(--row-alert-text) !important;
+}
+
+tr.highlight-row.critico td:first-child {
+  box-shadow: inset 4px 0 0 var(--color-critical);
 }
 
 tr.highlight-row.urgente td {
@@ -46,10 +57,15 @@ tr.highlight-row.urgente td {
   color: var(--row-alert-text) !important;
 }
 
+tr.highlight-row.urgente td:first-child {
+  box-shadow: inset 4px 0 0 var(--color-urgent);
+}
+
 .table-actions {
   display: flex;
   justify-content: flex-end;
   gap: 8px;
+  flex-wrap: wrap;
 }
 
 .icon-action-btn {
@@ -68,16 +84,19 @@ tr.highlight-row.urgente td {
 .icon-action-btn.sell:hover {
   background: #dcfce7;
   color: #166534;
+  border-color: #86efac;
 }
 
 .icon-action-btn.edit:hover {
   background: #e0f2fe;
   color: #075985;
+  border-color: #7dd3fc;
 }
 
 .icon-action-btn.delete:hover {
   background: #fee2e2;
   color: #991b1b;
+  border-color: #fca5a5;
 }
 
 .drawer-form {
@@ -93,7 +112,7 @@ tr.highlight-row.urgente td {
 }
 
 .stock-advanced-filters {
-  background: var(--bg-surface);
+  background: linear-gradient(135deg, var(--bg-surface), var(--bg-soft)) !important;
   border: 1px solid var(--border-light);
   border-radius: 8px;
   box-shadow: var(--shadow-card);
@@ -102,6 +121,16 @@ tr.highlight-row.urgente td {
   gap: 12px;
   margin-bottom: 18px;
   padding: 14px;
+  position: relative;
+  overflow: hidden;
+}
+
+.stock-advanced-filters::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: linear-gradient(90deg, var(--brand-blue-2), var(--brand-orange));
 }
 
 .stock-advanced-filters .form-group {
@@ -127,11 +156,18 @@ tr.highlight-row.urgente td {
   border-radius: 8px;
   padding: 10px;
   background: var(--bg-soft);
+  transition: transform var(--motion-fast) ease, border-color var(--motion-fast) ease, box-shadow var(--motion-fast) ease;
 }
 
 .size-pill-option.selected {
   border-color: var(--brand-orange);
   background: rgba(244, 123, 32, 0.14);
+  box-shadow: 0 8px 18px rgba(244, 123, 32, 0.12);
+}
+
+.size-pill-option:hover {
+  transform: translateY(-1px);
+  border-color: rgba(244, 123, 32, 0.44);
 }
 
 .size-pill-name {
@@ -147,13 +183,14 @@ tr.highlight-row.urgente td {
 }
 
 .sale-product-summary {
-  background: var(--bg-soft);
+  background: linear-gradient(135deg, var(--bg-soft), var(--bg-surface));
   border: 1px solid var(--border-light);
   border-radius: 8px;
   display: grid;
   gap: 4px;
   margin-bottom: 18px;
   padding: 14px;
+  border-left: 4px solid var(--brand-orange);
 }
 
 .sale-product-summary span,

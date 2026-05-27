@@ -1,14 +1,16 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { login, saveAuthData } from '../services/authService';
 import './Login.css';
 
 export default function Login({ onLogin }) {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const [email, setEmail] = useState('admin@aapm.com');
   const [password, setPassword] = useState('admin123');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const sessionExpired = searchParams.get('session') === 'expired' || sessionStorage.getItem('aapm_session_expired') === '1';
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -17,9 +19,10 @@ export default function Login({ onLogin }) {
 
     try {
       const data = await login(email, password);
+      sessionStorage.removeItem('aapm_session_expired');
       saveAuthData(data.access_token, data.user);
       onLogin?.();
-      navigate('/dashboard');
+      navigate(searchParams.get('next') || '/dashboard', { replace: true });
     } catch (err) {
       setError(err.response?.data?.detail || 'E-mail ou senha incorretos.');
     } finally {
@@ -38,6 +41,12 @@ export default function Login({ onLogin }) {
       <section className="login-card">
         <h2>Acesso ao sistema</h2>
         <p>Entre com um usuário autorizado para continuar.</p>
+
+        {sessionExpired && (
+          <div className="session-alert">
+            Sua sessão expirou. Entre novamente para continuar.
+          </div>
+        )}
 
         <form onSubmit={handleSubmit}>
           <div className="form-group-login">
